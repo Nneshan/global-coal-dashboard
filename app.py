@@ -259,11 +259,14 @@ st.dataframe(
     use_container_width=True,
     hide_index=True
 )
-
 # Экспорт данных
 st.subheader("Экспорт данных")
 
-csv_data = filtered_df.to_csv(index=False).encode("utf-8-sig")
+csv_data = filtered_df.to_csv(
+    index=False,
+    sep=";",
+    encoding="utf-8-sig"
+)
 
 st.download_button(
     label="Скачать CSV",
