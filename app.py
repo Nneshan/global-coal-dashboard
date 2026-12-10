@@ -66,6 +66,12 @@ selected_types = st.sidebar.multiselect(
     options=all_types,
     key="type_filter"
 )
+# Выбор года добычи
+selected_year = st.sidebar.selectbox(
+    "Год добычи",
+    options=list(range(2023, 2016, -1)),
+    index=0
+)
 
 
 # Применение фильтров
@@ -121,12 +127,15 @@ if not country_counts.empty:
 else:
     st.info("По выбранным фильтрам шахты не найдены.")
 
-# Суммарная добыча по странам за 2023 год
+# Суммарная добыча по странам
 st.subheader("Добыча угля по странам")
 
+production_column = f"Coal Output (Annual, Mt) {selected_year}"
+
 country_production = (
-    filtered_df.groupby("Country")["Coal Output (Annual, Mt) 2023"]
-    .sum()
+    filtered_df.groupby("Country")[production_column]
+    .sum(min_count=1)
+    .dropna()
     .sort_values(ascending=False)
     .head(10)
     .reset_index()
@@ -140,7 +149,7 @@ if not country_production.empty:
         x="Добыча (Mt)",
         y="Страна",
         orientation="h",
-        title="Топ-10 стран по объёму добычи угля в 2023 году",
+        title=f"Топ-10 стран по объёму добычи угля в {selected_year} году",
         labels={"Добыча (Mt)": "Добыча, млн тонн"}
     )
 
@@ -150,7 +159,7 @@ if not country_production.empty:
 
     st.plotly_chart(fig_production, use_container_width=True)
 else:
-    st.info("Нет данных о добыче для выбранных фильтров.")
+    st.info("Нет данных о добыче для выбранного года и фильтров.")
 
 # Динамика добычи по годам
 st.subheader("Динамика добычи угля")
