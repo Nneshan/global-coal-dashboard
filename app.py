@@ -82,10 +82,14 @@ filtered_df = df[
 ]
 
 # Основные показатели
-total_mines = len(filtered_df)
-total_countries = filtered_df["Country"].nunique()
-avg_capacity = filtered_df["Capacity (Mtpa)"].mean()
-total_production = filtered_df["Coal Output (Annual, Mt) 2023"].sum(min_count=1)
+production_column = f"Coal Output (Annual, Mt) {selected_year}"
+
+year_df = filtered_df[filtered_df[production_column].notna()]
+
+total_mines = len(year_df)
+total_countries = year_df["Country"].nunique()
+avg_capacity = year_df["Capacity (Mtpa)"].mean()
+total_production = year_df[production_column].sum(min_count=1)
 
 col1, col2, col3, col4 = st.columns(4)
 
@@ -95,10 +99,7 @@ col3.metric(
     "Средняя мощность (Mtpa)",
     f"{avg_capacity:.2f}" if pd.notna(avg_capacity) else "—"
 )
-col4.metric(
-    "Добыча за 2023 год (Mt)",
-    f"{total_production:,.2f}" if pd.notna(total_production) else "—"
-)
+col4.metric(f"Добыча за {selected_year} год (Mt)", f"{total_production:,.2f}" if pd.notna(total_production) else "—")
 
 # Количество шахт по странам
 st.subheader("Распределение шахт по странам")
