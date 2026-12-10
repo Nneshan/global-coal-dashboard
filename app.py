@@ -1,0 +1,123 @@
+
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+# Настройки страницы
+st.set_page_config(
+    page_title="Global Coal Mine Dashboard",
+    layout="wide"
+)
+
+# Загрузка данных
+df = pd.read_csv("coal_mines.csv")
+
+# Заголовок
+st.title("Global Coal Mine Dashboard")
+st.caption("Интерактивный анализ угольных шахт")
+
+# Подготовка вариантов фильтрации
+all_countries = sorted(df["Country"].dropna().unique().tolist())
+all_statuses = sorted(df["Status"].dropna().unique().tolist())
+all_types = sorted(df["ROM or Saleable"].dropna().unique().tolist())
+
+# Фильтры
+st.sidebar.header("Фильтры")
+
+selected_countries = st.sidebar.multiselect(
+    "Страна",
+    options=all_countries,
+    default=all_countries,
+    key="country_filter"
+)
+
+selected_statuses = st.sidebar.multiselect(
+    "Статус шахты",
+    options=all_statuses,
+    default=all_statuses,
+    key="status_filter"
+)
+
+selected_types = st.sidebar.multiselect(
+    "Тип учёта добычи",
+    options=all_types,
+    default=all_types,
+    key="type_filter"
+)
+
+# Сброс фильтров
+if st.sidebar.button("Сбросить фильтры"):
+    st.session_state["country_filter"] = all_countries
+    st.session_state["status_filter"] = all_statuses
+    st.session_state["type_filter"] = all_types
+
+# Применение фильтров
+filtered_df = df[
+    df["Country"].isin(selected_countries)
+    & df["Status"].isin(selected_statuses)
+    & df["ROM or Saleable"].isin(selected_types)
+]
+
+# Основные показатели
+total_mines = len(filtered_df)
+total_countries = filtered_df["Country"].nunique()
+avg_capacity = filtered_df["Capacity (Mtpa)"].mean()
+total_production = filtered_df["Coal Output (Annual, Mt) 2023"].sum(min_count=1)
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("Количество шахт", f"{total_mines:,}")
+col2.metric("Количество стран", total_countries)
+col3.metric(
+    "Средняя мощность (Mtpa)",
+    f"{avg_capacity:.2f}" if pd.notna(avg_capacity) else "—"
+)
+col4.metric(
+    "Добыча за 2023 год (Mt)",
+    f"{total_production:,.2f}" if pd.notna(total_production) else "—"
+)
+
+# Распределение шахт по странам
+st.subheader("Распределение шахт по странам")
+
+country_counts = (
+    filtered_df["Country"]
+    .value_counts()
+    .head(10)
+    .reset_index()
+)
+
+country_counts.columns = ["Страна", "Количество шахт"]
+
+if not country_counts.empty:
+    fig = px.bar(
+        country_counts,
+        x="Количество шахт",
+        y="Страна",
+        orientation="h",
+        title="Топ-10 стран по количеству шахт"
+    )
+
+    fig.update_layout(yaxis={"categoryorder": "total ascending"})
+
+    st.plotly_chart(fig, use_container_width=True)
+else:
+    st.info("По выбранным фильтрам шахты не найдены.")
+
+# Таблица шахт
+st.subheader("Данные о шахтах")
+
+table_columns = [
+    "Country",
+    "Mine Name",
+    "Status",
+    "ROM or Saleable",
+    "Capacity (Mtpa)",
+    "Coal Output (Annual, Mt) 2023"
+]
+
+st.dataframe(
+    filtered_df[table_columns],
+    use_container_width=True,
+    hide_index=True
+)
