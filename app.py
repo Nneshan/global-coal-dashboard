@@ -104,6 +104,50 @@ if not country_counts.empty:
 else:
     st.info("По выбранным фильтрам шахты не найдены.")
 
+
+# Динамика добычи по годам
+st.subheader("Динамика добычи угля")
+
+years = range(2017, 2024)
+
+production_trend = pd.DataFrame({
+    "Год": years,
+    "Количество шахт": [
+        filtered_df[f"Coal Output (Annual, Mt) {year}"].count()
+        for year in years
+    ],
+    "Средняя добыча (Mt)": [
+        filtered_df[f"Coal Output (Annual, Mt) {year}"].mean()
+        for year in years
+    ],
+    "Медианная добыча (Mt)": [
+        filtered_df[f"Coal Output (Annual, Mt) {year}"].median()
+        for year in years
+    ]
+})
+
+if production_trend["Количество шахт"].sum() > 0:
+
+    fig_trend = px.line(
+        production_trend,
+        x="Год",
+        y=["Средняя добыча (Mt)", "Медианная добыча (Mt)"],
+        markers=True,
+        hover_data=["Количество шахт"],
+        title="Средняя и медианная добыча по годам"
+    )
+
+    fig_trend.update_layout(
+        xaxis_title="Год",
+        yaxis_title="Добыча на одну шахту (Mt)",
+        legend_title="Показатель"
+    )
+
+    st.plotly_chart(fig_trend, width="stretch")
+
+else:
+    st.info("Нет данных о добыче для выбранных фильтров.")
+
 # Таблица шахт
 st.subheader("Данные о шахтах")
 
