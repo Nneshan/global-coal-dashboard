@@ -121,6 +121,36 @@ if not country_counts.empty:
 else:
     st.info("По выбранным фильтрам шахты не найдены.")
 
+# Суммарная добыча по странам за 2023 год
+st.subheader("Добыча угля по странам")
+
+country_production = (
+    filtered_df.groupby("Country")["Coal Output (Annual, Mt) 2023"]
+    .sum()
+    .sort_values(ascending=False)
+    .head(10)
+    .reset_index()
+)
+
+country_production.columns = ["Страна", "Добыча (Mt)"]
+
+if not country_production.empty:
+    fig_production = px.bar(
+        country_production,
+        x="Добыча (Mt)",
+        y="Страна",
+        orientation="h",
+        title="Топ-10 стран по объёму добычи угля в 2023 году",
+        labels={"Добыча (Mt)": "Добыча, млн тонн"}
+    )
+
+    fig_production.update_layout(
+        yaxis={"categoryorder": "total ascending"}
+    )
+
+    st.plotly_chart(fig_production, use_container_width=True)
+else:
+    st.info("Нет данных о добыче для выбранных фильтров.")
 
 # Динамика добычи по годам
 st.subheader("Динамика добычи угля")
