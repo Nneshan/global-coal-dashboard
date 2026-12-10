@@ -100,11 +100,14 @@ col4.metric(
     f"{total_production:,.2f}" if pd.notna(total_production) else "—"
 )
 
-# Распределение шахт по странам
+# Количество шахт по странам
 st.subheader("Распределение шахт по странам")
 
+production_column = f"Coal Output (Annual, Mt) {selected_year}"
+
 country_counts = (
-    filtered_df["Country"]
+    filtered_df[filtered_df[production_column].notna()]
+    ["Country"]
     .value_counts()
     .head(10)
     .reset_index()
@@ -118,14 +121,16 @@ if not country_counts.empty:
         x="Количество шахт",
         y="Страна",
         orientation="h",
-        title="Топ-10 стран по количеству шахт"
+        title=f"Топ-10 стран по количеству шахт в {selected_year} году"
     )
 
-    fig.update_layout(yaxis={"categoryorder": "total ascending"})
+    fig.update_layout(
+        yaxis={"categoryorder": "total ascending"}
+    )
 
     st.plotly_chart(fig, use_container_width=True)
 else:
-    st.info("По выбранным фильтрам шахты не найдены.")
+    st.info("Нет данных для выбранного года и фильтров.")
 
 # Суммарная добыча по странам
 st.subheader("Добыча угля по странам")
