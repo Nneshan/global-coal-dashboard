@@ -199,7 +199,7 @@ if production_trend["Количество шахт"].sum() > 0:
         title="Средняя и медианная добыча по годам"
     )
 
-    fig_trend.update_layout(
+    fig_trend.update_layout(я
         xaxis_title="Год",
         yaxis_title="Добыча на одну шахту (Mt)",
         legend_title="Показатель"
@@ -209,6 +209,38 @@ if production_trend["Количество шахт"].sum() > 0:
 
 else:
     st.info("Нет данных о добыче для выбранных фильтров.")
+
+# Распределение шахт по мощности
+st.subheader("Распределение шахт по мощности")
+
+capacity_df = filtered_df.dropna(subset=["Capacity (Mtpa)"]).copy()
+
+capacity_df["Категория мощности"] = pd.cut(
+    capacity_df["Capacity (Mtpa)"],
+    bins=[0, 1, 5, 10, float("inf")],
+    labels=["До 1 Mtpa", "1–5 Mtpa", "5–10 Mtpa", "Более 10 Mtpa"],
+    include_lowest=True
+)
+
+capacity_counts = (
+    capacity_df["Категория мощности"]
+    .value_counts(sort=False)
+    .reset_index()
+)
+
+capacity_counts.columns = ["Категория мощности", "Количество шахт"]
+
+if not capacity_counts.empty:
+    fig_capacity = px.bar(
+        capacity_counts,
+        x="Категория мощности",
+        y="Количество шахт",
+        title="Распределение шахт по годовой мощности"
+    )
+
+    st.plotly_chart(fig_capacity, use_container_width=True)
+else:
+    st.info("Нет данных о мощности для выбранных фильтров.")
 
 # Таблица шахт
 st.subheader("Данные о шахтах")
