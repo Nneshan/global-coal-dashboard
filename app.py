@@ -34,7 +34,7 @@ if "type_filter" not in st.session_state:
     st.session_state["type_filter"] = all_types
 
 
-# Функция сброса фильтров
+# Функци сброса фильтров
 def reset_filters():
     st.session_state["country_filter"] = all_countries
     st.session_state["status_filter"] = all_statuses
@@ -199,7 +199,7 @@ if production_trend["Количество шахт"].sum() > 0:
         title="Средняя и медианная добыча по годам"
     )
 
-    fig_trend.update_layout(я
+    fig_trend.update_layout(
         xaxis_title="Год",
         yaxis_title="Добыча на одну шахту (Mt)",
         legend_title="Показатель"
