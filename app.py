@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -24,32 +23,50 @@ all_types = sorted(df["ROM or Saleable"].dropna().unique().tolist())
 # Фильтры
 st.sidebar.header("Фильтры")
 
+# Начальные значения фильтров
+if "country_filter" not in st.session_state:
+    st.session_state["country_filter"] = all_countries
+
+if "status_filter" not in st.session_state:
+    st.session_state["status_filter"] = all_statuses
+
+if "type_filter" not in st.session_state:
+    st.session_state["type_filter"] = all_types
+
+
+# Функция сброса фильтров
+def reset_filters():
+    st.session_state["country_filter"] = all_countries
+    st.session_state["status_filter"] = all_statuses
+    st.session_state["type_filter"] = all_types
+
+
+# Кнопка сброса
+st.sidebar.button(
+    "Сбросить фильтры",
+    on_click=reset_filters
+)
+
+
+# Выбор фильтров
 selected_countries = st.sidebar.multiselect(
     "Страна",
     options=all_countries,
-    default=all_countries,
     key="country_filter"
 )
 
 selected_statuses = st.sidebar.multiselect(
     "Статус шахты",
     options=all_statuses,
-    default=all_statuses,
     key="status_filter"
 )
 
 selected_types = st.sidebar.multiselect(
     "Тип учёта добычи",
     options=all_types,
-    default=all_types,
     key="type_filter"
 )
 
-# Сброс фильтров
-if st.sidebar.button("Сбросить фильтры"):
-    st.session_state["country_filter"] = all_countries
-    st.session_state["status_filter"] = all_statuses
-    st.session_state["type_filter"] = all_types
 
 # Применение фильтров
 filtered_df = df[
